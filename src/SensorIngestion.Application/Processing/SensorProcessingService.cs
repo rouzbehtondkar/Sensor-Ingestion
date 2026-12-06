@@ -47,6 +47,7 @@ public sealed class SensorProcessingService(
                  string.Equals(reading.DeviceId, rule.DeviceId, StringComparison.OrdinalIgnoreCase))));
 
         return new SensorProcessingResult(
+            ingestion.Report,
             rules.Count,
             evaluationCount,
             evaluations.Count(item => item.IsViolation),
