@@ -24,8 +24,7 @@ public sealed class JsonLinesIngestionServiceTests
             await File.WriteAllLinesAsync(filePath, lines);
 
             var service = new JsonLinesIngestionService(
-                new ReadingJsonLineParser(),
-                new ReadingDeduplicator());
+                new ReadingJsonLineParser());
 
             var result = await service.ProcessFileAsync(filePath);
 

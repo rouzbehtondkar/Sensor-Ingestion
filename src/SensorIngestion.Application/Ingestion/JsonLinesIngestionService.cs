@@ -3,8 +3,7 @@ using SensorIngestion.Domain.Entities;
 namespace SensorIngestion.Application.Ingestion;
 
 public sealed class JsonLinesIngestionService(
-    ReadingJsonLineParser parser,
-    ReadingDeduplicator deduplicator)
+    ReadingJsonLineParser parser)
 {
     public async Task<IngestionResult> ProcessFileAsync(
         string filePath,
@@ -17,6 +16,7 @@ public sealed class JsonLinesIngestionService(
         var totalLines = 0;
         var parsedReadings = 0;
         var duplicatesRemoved = 0;
+        var deduplicator = new ReadingDeduplicator();
 
         await using var stream = new FileStream(
             filePath,
