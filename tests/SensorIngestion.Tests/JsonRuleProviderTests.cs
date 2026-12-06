@@ -34,7 +34,7 @@ public sealed class JsonRuleProviderTests
             var rule = Assert.Single(rules);
             Assert.Equal("temperature-limit", rule.Id);
             Assert.Equal("PUMP-01", rule.DeviceId);
-            Assert.Equal(80, rule.Threshold);
+            Assert.Equal(80d, rule.Threshold!.Value);
         }
         finally
         {
