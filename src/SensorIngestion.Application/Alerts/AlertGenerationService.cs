@@ -35,7 +35,8 @@ public sealed class AlertGenerationService(IAlertStore alertStore)
                     reading.DeviceId,
                     reading.Metric,
                     evaluation.Reason
-                });
+                };
+            });
 
         var generated = new List<Alert>();
 
