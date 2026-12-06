@@ -1,3 +1,4 @@
+using SensorIngestion.Application.Ingestion;
 using SensorIngestion.Domain.Entities;
 using SensorIngestion.Domain.Enums;
 
@@ -9,6 +10,7 @@ public sealed record ClassifiedReading(
     IReadOnlyList<RuleEvaluation> Violations);
 
 public sealed record SensorProcessingResult(
+    IngestionReport IngestionReport,
     int RulesLoaded,
     int RuleEvaluations,
     int RuleViolations,
