@@ -57,7 +57,7 @@ public sealed class ReadingJsonLineParser
                 !DateTimeOffset.TryParse(
                     timestampText,
                     CultureInfo.InvariantCulture,
-                    DateTimeStyles.RoundtripKind,
+                    DateTimeStyles.None,
                     out var timestamp))
             {
                 error = "ts must be a valid ISO-8601 timestamp.";
@@ -80,6 +80,7 @@ public sealed class ReadingJsonLineParser
             }
 
             if (!root.TryGetProperty("seq", out var sequenceElement) ||
+                sequenceElement.ValueKind != JsonValueKind.Number ||
                 !sequenceElement.TryGetInt32(out var sequence) ||
                 sequence < 0)
             {
