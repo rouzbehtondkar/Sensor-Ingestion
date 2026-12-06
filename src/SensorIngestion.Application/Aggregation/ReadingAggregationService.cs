@@ -1,5 +1,4 @@
 using SensorIngestion.Application.Persistence;
-using SensorIngestion.Domain.Entities;
 
 namespace SensorIngestion.Application.Aggregation;
 
@@ -34,12 +33,13 @@ public sealed class ReadingAggregationService(IReadingAggregationStore aggregati
 
         var bucketTicks = TimeSpan.FromSeconds(bucketSizeSeconds).Ticks;
         var durationTicks = to.UtcTicks - from.UtcTicks;
-        var bucketCount = (int)Math.Ceiling((double)durationTicks / bucketTicks);
+        var bucketCountLong = (durationTicks + bucketTicks - 1) / bucketTicks;
 
-        if (bucketCount > MaximumBucketCount)
+        if (bucketCountLong > MaximumBucketCount)
             throw new ArgumentException(
                 $"The requested range creates more than {MaximumBucketCount} buckets.");
 
+        var bucketCount = (int)bucketCountLong;
         var readings = await aggregationStore.GetAcceptableReadingsAsync(
             deviceId.Trim(), normalizedMetric, from, to, cancellationToken);
 
