@@ -30,7 +30,7 @@ public sealed class SensorIngestionDbContext(
         {
             entity.ToTable("Alerts");
             entity.HasKey(alert => alert.Id);
-            entity.Property(alert => alert.RuleId).HasMaxLength(200);
+            entity.Property(alert => alert.RuleId).HasMaxLength(200).UseCollation("Latin1_General_100_BIN2");
             entity.Property(alert => alert.DeviceId).HasMaxLength(200).UseCollation("Latin1_General_100_BIN2");
             entity.Property(alert => alert.Metric).HasMaxLength(50).UseCollation("Latin1_General_100_BIN2");
             entity.HasIndex(alert => new { alert.RuleId, alert.DeviceId, alert.Metric, alert.EndTimestamp });
