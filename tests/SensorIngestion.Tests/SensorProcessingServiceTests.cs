@@ -28,15 +28,17 @@ public sealed class SensorProcessingServiceTests
 
             var rule = new Rule("r1", "High temperature", true, "temperature",
                 "PUMP-01", "GreaterThan", Threshold: 80);
+            var readingStore = new InMemorySensorReadingStore();
             var service = new SensorProcessingService(
                 new JsonLinesIngestionService(new ReadingJsonLineParser()),
-                new InMemorySensorReadingStore(),
+                readingStore,
                 new InMemoryRuleProvider([rule]),
                 new RuleEngine(DefaultRuleOperators.Create()),
                 new AlertGenerationService(new InMemoryAlertStore()));
 
             var result = await service.ProcessFileAsync(filePath);
 
+            Assert.Equal(3, result.PersistedReadings);
             Assert.Equal(1, result.RulesLoaded);
             Assert.Equal(1, result.RuleEvaluations);
             Assert.Equal(1, result.RuleViolations);
@@ -71,9 +73,10 @@ public sealed class SensorProcessingServiceTests
                 "temperature", "PUMP-01", "SustainedAbove",
                 Threshold: 80, DurationSeconds: 30);
             var alertGenerationService = new AlertGenerationService(new InMemoryAlertStore());
+            var readingStore = new InMemorySensorReadingStore();
             var service = new SensorProcessingService(
                 new JsonLinesIngestionService(new ReadingJsonLineParser()),
-                new InMemorySensorReadingStore(),
+                readingStore,
                 new InMemoryRuleProvider([rule]),
                 new RuleEngine(DefaultRuleOperators.Create()),
                 alertGenerationService);
@@ -83,6 +86,8 @@ public sealed class SensorProcessingServiceTests
 
             var alert = Assert.Single(firstRun.Alerts);
             Assert.Equal(91, alert.PeakValue);
+            Assert.Equal(3, firstRun.PersistedReadings);
+            Assert.Equal(0, secondRun.PersistedReadings);
             Assert.Empty(secondRun.Alerts);
             Assert.Equal(3, firstRun.UnacceptableReadings.Count);
         }
