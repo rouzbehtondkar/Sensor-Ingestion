@@ -49,6 +49,46 @@ public sealed class SensorProcessingServiceTests
         }
     }
 
+    [Fact]
+    public async Task ProcessFileAsync_GeneratesAlertForConfirmedSustainedEpisode_AndIsIdempotent()
+    {
+        var filePath = Path.GetTempFileName();
+
+        try
+        {
+            var lines = new[]
+            {
+                """{"deviceId":"PUMP-01","metric":"temperature","ts":"2026-01-01T10:00:00Z","value":85,"seq":1}""",
+                """{"deviceId":"PUMP-01","metric":"temperature","ts":"2026-01-01T10:00:20Z","value":87,"seq":2}""",
+                """{"deviceId":"PUMP-01","metric":"temperature","ts":"2026-01-01T10:00:40Z","value":91,"seq":3}"""
+            };
+
+            await File.WriteAllLinesAsync(filePath, lines);
+
+            var rule = new Rule("sustained-temp", "Sustained temperature", true,
+                "temperature", "PUMP-01", "SustainedAbove",
+                Threshold: 80, DurationSeconds: 30);
+            var alertGenerationService = new AlertGenerationService(new InMemoryAlertStore());
+            var service = new SensorProcessingService(
+                new JsonLinesIngestionService(new ReadingJsonLineParser()),
+                new InMemoryRuleProvider([rule]),
+                new RuleEngine(DefaultRuleOperators.Create()),
+                alertGenerationService);
+
+            var firstRun = await service.ProcessFileAsync(filePath);
+            var secondRun = await service.ProcessFileAsync(filePath);
+
+            var alert = Assert.Single(firstRun.Alerts);
+            Assert.Equal(91, alert.PeakValue);
+            Assert.Empty(secondRun.Alerts);
+            Assert.Equal(3, firstRun.UnacceptableReadings.Count);
+        }
+        finally
+        {
+            File.Delete(filePath);
+        }
+    }
+
     private sealed class InMemoryRuleProvider(IReadOnlyList<Rule> rules) : IRuleProvider
     {
         public Task<IReadOnlyList<Rule>> LoadAsync(CancellationToken cancellationToken = default) =>
