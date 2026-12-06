@@ -4,5 +4,5 @@ namespace SensorIngestion.Application.Alerts;
 
 public interface IAlertStore
 {
-    bool TryAdd(Alert alert, TimeSpan cooldown);
+    Task<bool> TryAddAsync(Alert alert, TimeSpan cooldown, CancellationToken cancellationToken = default);
 }
