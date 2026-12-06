@@ -10,6 +10,7 @@ namespace SensorIngestion.Application.Processing;
 public sealed class SensorProcessingService(
     JsonLinesIngestionService ingestionService,
     ISensorReadingStore readingStore,
+    IReadingClassificationStore classificationStore,
     IRuleProvider ruleProvider,
     RuleEngine ruleEngine,
     AlertGenerationService alertGenerationService)
@@ -42,6 +43,8 @@ public sealed class SensorProcessingService(
                 violations.Count == 0 ? ReadingClassification.Acceptable : ReadingClassification.Unacceptable,
                 violations);
         }).ToArray();
+
+        await classificationStore.SaveClassificationsAsync(classified, cancellationToken);
 
         var evaluationCount = rules.Where(rule => rule.Enabled)
             .Sum(rule => ingestion.Readings.Count(reading =>
