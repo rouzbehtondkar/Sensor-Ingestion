@@ -1,6 +1,6 @@
 using SensorIngestion.Application.Alerts;
 using SensorIngestion.Domain.Entities;
-using SensorIngestion.Domain.ValueObjects;
+using SensorIngestion.Infrastructure.Alerts;
 
 namespace SensorIngestion.Tests;
 
@@ -9,8 +9,7 @@ public sealed class AlertGenerationServiceTests
     [Fact]
     public void Generate_CreatesOneAlertForSustainedEpisode()
     {
-        var store = new InMemoryAlertStoreForTests();
-        var service = new AlertGenerationService(store);
+        var service = new AlertGenerationService(new InMemoryAlertStore());
         var rule = SustainedRule();
         var readings = new[]
         {
@@ -33,8 +32,7 @@ public sealed class AlertGenerationServiceTests
     [Fact]
     public void Generate_RepeatedInput_DoesNotCreateDuplicateAlert()
     {
-        var store = new InMemoryAlertStoreForTests();
-        var service = new AlertGenerationService(store);
+        var service = new AlertGenerationService(new InMemoryAlertStore());
         var rule = SustainedRule();
         var readings = new[] { Reading(85, 0, 1), Reading(87, 40, 2) };
         var evaluations = readings.Select(reading =>
@@ -50,8 +48,7 @@ public sealed class AlertGenerationServiceTests
     [Fact]
     public void Generate_SuppressesDifferentEpisodeWithinFiveMinuteCooldown()
     {
-        var store = new InMemoryAlertStoreForTests();
-        var service = new AlertGenerationService(store);
+        var service = new AlertGenerationService(new InMemoryAlertStore());
         var rule = SustainedRule();
         var firstReadings = new[] { Reading(85, 0, 1), Reading(87, 40, 2) };
         var firstEvaluations = firstReadings.Select(reading =>
@@ -68,8 +65,7 @@ public sealed class AlertGenerationServiceTests
     [Fact]
     public void Generate_AllowsNewEpisodeAfterFiveMinutes()
     {
-        var store = new InMemoryAlertStoreForTests();
-        var service = new AlertGenerationService(store);
+        var service = new AlertGenerationService(new InMemoryAlertStore());
         var rule = SustainedRule();
         var firstReadings = new[] { Reading(85, 0, 1), Reading(87, 40, 2) };
         var firstEvaluations = firstReadings.Select(reading =>
@@ -91,34 +87,4 @@ public sealed class AlertGenerationServiceTests
         new("PUMP-01", "temperature",
             DateTimeOffset.Parse("2026-01-01T10:00:00Z").AddSeconds(seconds),
             value, sequence);
-
-    private sealed class InMemoryAlertStoreForTests : IAlertStore
-    {
-        private readonly HashSet<Guid> _ids = [];
-        private readonly List<Alert> _alerts = [];
-
-        public bool TryAdd(Alert alert, TimeSpan cooldown)
-        {
-            if (!_ids.Add(alert.Id))
-            {
-                return false;
-            }
-
-            var previous = _alerts
-                .Where(item => item.RuleId == alert.RuleId &&
-                    item.DeviceId == alert.DeviceId && item.Metric == alert.Metric)
-                .OrderByDescending(item => item.EndTimestamp)
-                .FirstOrDefault();
-
-            if (previous is not null &&
-                alert.StartTimestamp - previous.EndTimestamp <= cooldown)
-            {
-                _ids.Remove(alert.Id);
-                return false;
-            }
-
-            _alerts.Add(alert);
-            return true;
-        }
-    }
 }
