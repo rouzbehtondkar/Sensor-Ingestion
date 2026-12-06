@@ -1,10 +1,21 @@
 using SensorIngestion.Application.Ingestion;
+using SensorIngestion.Application.Processing;
+using SensorIngestion.Application.Rules;
+using SensorIngestion.Infrastructure.Rules;
 
 var builder = WebApplication.CreateBuilder(args);
+
+var rulesPath = Path.GetFullPath(
+    Path.Combine(
+        builder.Environment.ContentRootPath,
+        builder.Configuration["Ingestion:RulesPath"] ?? "../../data/rules.json"));
 
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSingleton<ReadingJsonLineParser>();
 builder.Services.AddScoped<JsonLinesIngestionService>();
+builder.Services.AddSingleton<IRuleProvider>(_ => new JsonRuleProvider(rulesPath));
+builder.Services.AddSingleton(_ => new RuleEngine(DefaultRuleOperators.Create()));
+builder.Services.AddScoped<SensorProcessingService>();
 
 var app = builder.Build();
 
@@ -24,7 +35,7 @@ app.MapPost(
     async (
         IWebHostEnvironment environment,
         IConfiguration configuration,
-        JsonLinesIngestionService ingestionService,
+        SensorProcessingService processingService,
         CancellationToken cancellationToken) =>
     {
         var configuredPath = configuration["Ingestion:FilePath"]
@@ -42,11 +53,42 @@ app.MapPost(
             });
         }
 
-        var result = await ingestionService.ProcessFileAsync(
-            filePath,
-            cancellationToken);
+        try
+        {
+            var result = await processingService.ProcessFileAsync(
+                filePath,
+                cancellationToken);
 
-        return (IResult)Results.Ok(result.Report);
+            return (IResult)Results.Ok(new
+            {
+                ingestion = result.IngestionReport,
+                rulesLoaded = result.RulesLoaded,
+                ruleEvaluations = result.RuleEvaluations,
+                ruleViolations = result.RuleViolations,
+                acceptableReadings = result.AcceptableReadings.Count,
+                unacceptableReadings = result.UnacceptableReadings.Count,
+                unacceptableDetails = result.UnacceptableReadings.Select(item => new
+                {
+                    item.Reading.DeviceId,
+                    item.Reading.Metric,
+                    item.Reading.Timestamp,
+                    item.Reading.Value,
+                    item.Reading.Sequence,
+                    violations = item.Violations.Select(violation => new
+                    {
+                        violation.RuleId,
+                        violation.Reason
+                    })
+                })
+            });
+        }
+        catch (FileNotFoundException exception)
+        {
+            return (IResult)Results.Problem(
+                title: "Rules file not found",
+                detail: exception.Message,
+                statusCode: StatusCodes.Status500InternalServerError);
+        }
     });
 
 app.Run();
