@@ -28,9 +28,9 @@ public sealed class ReadingAggregationServiceTests
         Assert.Equal(3, result.Buckets.Count);
 
         Assert.Equal(2, result.Buckets[0].Count);
-        Assert.Equal(15, result.Buckets[0].Average);
-        Assert.Equal(10, result.Buckets[0].Min);
-        Assert.Equal(20, result.Buckets[0].Max);
+        Assert.Equal(15d, result.Buckets[0].Average!.Value);
+        Assert.Equal(10d, result.Buckets[0].Min!.Value);
+        Assert.Equal(20d, result.Buckets[0].Max!.Value);
 
         Assert.Equal(0, result.Buckets[1].Count);
         Assert.Null(result.Buckets[1].Average);
@@ -38,9 +38,9 @@ public sealed class ReadingAggregationServiceTests
         Assert.Null(result.Buckets[1].Max);
 
         Assert.Equal(1, result.Buckets[2].Count);
-        Assert.Equal(50, result.Buckets[2].Average);
-        Assert.Equal(50, result.Buckets[2].Min);
-        Assert.Equal(50, result.Buckets[2].Max);
+        Assert.Equal(50d, result.Buckets[2].Average!.Value);
+        Assert.Equal(50d, result.Buckets[2].Min!.Value);
+        Assert.Equal(50d, result.Buckets[2].Max!.Value);
     }
 
     [Fact]
