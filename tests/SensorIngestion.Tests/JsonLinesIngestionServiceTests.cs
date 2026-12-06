@@ -50,8 +50,7 @@ public sealed class JsonLinesIngestionServiceTests
         try
         {
             var service = new JsonLinesIngestionService(
-                new ReadingJsonLineParser(),
-                new ReadingDeduplicator());
+                new ReadingJsonLineParser());
 
             var result = await service.ProcessFileAsync(filePath);
 
