@@ -11,17 +11,11 @@ public sealed class AlertGenerationServiceTests
     {
         var service = new AlertGenerationService(new InMemoryAlertStore());
         var rule = SustainedRule();
-        var readings = new[]
-        {
-            Reading(85, 0, 1),
-            Reading(87, 20, 2),
-            Reading(91, 40, 3)
-        };
+        var readings = new[] { Reading(85, 0, 1), Reading(87, 20, 2), Reading(91, 40, 3) };
         var evaluations = readings.Select(reading =>
             new RuleEvaluation(reading.Key, rule.Id, true, "same sustained episode")).ToArray();
 
         var alerts = await service.GenerateAsync([rule], readings, evaluations);
-
         var alert = Assert.Single(alerts);
         Assert.Equal("PUMP-01", alert.DeviceId);
         Assert.Equal(91, alert.PeakValue);
@@ -38,11 +32,8 @@ public sealed class AlertGenerationServiceTests
         var evaluations = readings.Select(reading =>
             new RuleEvaluation(reading.Key, rule.Id, true, "same episode")).ToArray();
 
-        var firstRun = service.Generate([rule], readings, evaluations);
-        var secondRun = service.Generate([rule], readings, evaluations);
-
-        Assert.Single(firstRun);
-        Assert.Empty(secondRun);
+        Assert.Single(await service.GenerateAsync([rule], readings, evaluations));
+        Assert.Empty(await service.GenerateAsync([rule], readings, evaluations));
     }
 
     [Fact]
@@ -53,7 +44,6 @@ public sealed class AlertGenerationServiceTests
         var firstReadings = new[] { Reading(85, 0, 1), Reading(87, 40, 2) };
         var firstEvaluations = firstReadings.Select(reading =>
             new RuleEvaluation(reading.Key, rule.Id, true, "episode one")).ToArray();
-
         var secondReadings = new[] { Reading(86, 100, 3), Reading(88, 140, 4) };
         var secondEvaluations = secondReadings.Select(reading =>
             new RuleEvaluation(reading.Key, rule.Id, true, "episode two")).ToArray();
@@ -70,13 +60,12 @@ public sealed class AlertGenerationServiceTests
         var firstReadings = new[] { Reading(85, 0, 1), Reading(87, 40, 2) };
         var firstEvaluations = firstReadings.Select(reading =>
             new RuleEvaluation(reading.Key, rule.Id, true, "episode one")).ToArray();
-
         var secondReadings = new[] { Reading(86, 400, 3), Reading(88, 440, 4) };
         var secondEvaluations = secondReadings.Select(reading =>
             new RuleEvaluation(reading.Key, rule.Id, true, "episode two")).ToArray();
 
-        Assert.Single(service.Generate([rule], firstReadings, firstEvaluations));
-        Assert.Single(service.Generate([rule], secondReadings, secondEvaluations));
+        Assert.Single(await service.GenerateAsync([rule], firstReadings, firstEvaluations));
+        Assert.Single(await service.GenerateAsync([rule], secondReadings, secondEvaluations));
     }
 
     private static Rule SustainedRule() =>
