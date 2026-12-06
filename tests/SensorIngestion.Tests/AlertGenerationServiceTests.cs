@@ -7,7 +7,7 @@ namespace SensorIngestion.Tests;
 public sealed class AlertGenerationServiceTests
 {
     [Fact]
-    public void Generate_CreatesOneAlertForSustainedEpisode()
+    public async Task Generate_CreatesOneAlertForSustainedEpisode()
     {
         var service = new AlertGenerationService(new InMemoryAlertStore());
         var rule = SustainedRule();
@@ -20,7 +20,7 @@ public sealed class AlertGenerationServiceTests
         var evaluations = readings.Select(reading =>
             new RuleEvaluation(reading.Key, rule.Id, true, "same sustained episode")).ToArray();
 
-        var alerts = service.Generate([rule], readings, evaluations);
+        var alerts = await service.GenerateAsync([rule], readings, evaluations);
 
         var alert = Assert.Single(alerts);
         Assert.Equal("PUMP-01", alert.DeviceId);
@@ -30,7 +30,7 @@ public sealed class AlertGenerationServiceTests
     }
 
     [Fact]
-    public void Generate_RepeatedInput_DoesNotCreateDuplicateAlert()
+    public async Task Generate_RepeatedInput_DoesNotCreateDuplicateAlert()
     {
         var service = new AlertGenerationService(new InMemoryAlertStore());
         var rule = SustainedRule();
@@ -46,7 +46,7 @@ public sealed class AlertGenerationServiceTests
     }
 
     [Fact]
-    public void Generate_SuppressesDifferentEpisodeWithinFiveMinuteCooldown()
+    public async Task Generate_SuppressesDifferentEpisodeWithinFiveMinuteCooldown()
     {
         var service = new AlertGenerationService(new InMemoryAlertStore());
         var rule = SustainedRule();
@@ -58,12 +58,12 @@ public sealed class AlertGenerationServiceTests
         var secondEvaluations = secondReadings.Select(reading =>
             new RuleEvaluation(reading.Key, rule.Id, true, "episode two")).ToArray();
 
-        Assert.Single(service.Generate([rule], firstReadings, firstEvaluations));
-        Assert.Empty(service.Generate([rule], secondReadings, secondEvaluations));
+        Assert.Single(await service.GenerateAsync([rule], firstReadings, firstEvaluations));
+        Assert.Empty(await service.GenerateAsync([rule], secondReadings, secondEvaluations));
     }
 
     [Fact]
-    public void Generate_AllowsNewEpisodeAfterFiveMinutes()
+    public async Task Generate_AllowsNewEpisodeAfterFiveMinutes()
     {
         var service = new AlertGenerationService(new InMemoryAlertStore());
         var rule = SustainedRule();
