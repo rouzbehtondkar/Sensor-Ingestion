@@ -1,6 +1,8 @@
+using SensorIngestion.Application.Alerts;
 using SensorIngestion.Application.Ingestion;
 using SensorIngestion.Application.Processing;
 using SensorIngestion.Application.Rules;
+using SensorIngestion.Infrastructure.Alerts;
 using SensorIngestion.Infrastructure.Rules;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -15,6 +17,8 @@ builder.Services.AddSingleton<ReadingJsonLineParser>();
 builder.Services.AddScoped<JsonLinesIngestionService>();
 builder.Services.AddSingleton<IRuleProvider>(_ => new JsonRuleProvider(rulesPath));
 builder.Services.AddSingleton(_ => new RuleEngine(DefaultRuleOperators.Create()));
+builder.Services.AddSingleton<IAlertStore, InMemoryAlertStore>();
+builder.Services.AddSingleton<AlertGenerationService>();
 builder.Services.AddScoped<SensorProcessingService>();
 
 var app = builder.Build();
@@ -67,6 +71,8 @@ app.MapPost(
                 ruleViolations = result.RuleViolations,
                 acceptableReadings = result.AcceptableReadings.Count,
                 unacceptableReadings = result.UnacceptableReadings.Count,
+                alertsGenerated = result.Alerts.Count,
+                alerts = result.Alerts,
                 unacceptableDetails = result.UnacceptableReadings.Select(item => new
                 {
                     item.Reading.DeviceId,
