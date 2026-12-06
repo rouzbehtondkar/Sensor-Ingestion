@@ -14,7 +14,8 @@ public sealed record SensorProcessingResult(
     int RulesLoaded,
     int RuleEvaluations,
     int RuleViolations,
-    IReadOnlyList<ClassifiedReading> Readings)
+    IReadOnlyList<ClassifiedReading> Readings,
+    IReadOnlyList<Alert> Alerts)
 {
     public IReadOnlyList<ClassifiedReading> AcceptableReadings =>
         Readings.Where(item => item.Classification == ReadingClassification.Acceptable).ToArray();
