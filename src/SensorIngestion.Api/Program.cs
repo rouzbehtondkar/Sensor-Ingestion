@@ -33,6 +33,12 @@ builder.Services.AddScoped<SensorProcessingService>();
 
 var app = builder.Build();
 
+await using (var scope = app.Services.CreateAsyncScope())
+{
+    var dbContext = scope.ServiceProvider.GetRequiredService<SensorIngestionDbContext>();
+    await dbContext.Database.EnsureCreatedAsync();
+}
+
 app.MapGet("/", () => Results.Ok(new { service = "SensorIngestion.Api", status = "running" }));
 app.MapGet("/health", () => Results.Ok(new { status = "healthy" }));
 
