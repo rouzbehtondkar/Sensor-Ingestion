@@ -11,8 +11,8 @@ public sealed class SqlServerReadingAggregationStore(
     public async Task<IReadOnlyList<SensorReading>> GetAcceptableReadingsAsync(
         string deviceId,
         string metric,
-        DateTimeOffset from,
-        DateTimeOffset to,
+        DateTimeOffset fromTimestamp,
+        DateTimeOffset toTimestamp,
         CancellationToken cancellationToken = default)
     {
         var query =
@@ -34,8 +34,8 @@ public sealed class SqlServerReadingAggregationStore(
                 }
             where reading.DeviceId == deviceId &&
                 reading.Metric == metric &&
-                reading.Timestamp >= from &&
-                reading.Timestamp < to &&
+                reading.Timestamp >= fromTimestamp &&
+                reading.Timestamp < toTimestamp &&
                 classification.Classification == ReadingClassification.Acceptable
             select reading;
 
