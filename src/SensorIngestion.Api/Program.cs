@@ -35,7 +35,7 @@ app.MapPost(
 
         if (!File.Exists(filePath))
         {
-            return Results.NotFound(new
+            return (IResult)Results.NotFound(new
             {
                 message = "The readings JSONL file was not found.",
                 expectedPath = filePath
@@ -46,7 +46,7 @@ app.MapPost(
             filePath,
             cancellationToken);
 
-        return Results.Ok(result.Report);
+        return (IResult)Results.Ok(result.Report);
     });
 
 app.Run();
