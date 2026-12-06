@@ -11,6 +11,7 @@ public sealed record ClassifiedReading(
 
 public sealed record SensorProcessingResult(
     IngestionReport IngestionReport,
+    int PersistedReadings,
     int RulesLoaded,
     int RuleEvaluations,
     int RuleViolations,
