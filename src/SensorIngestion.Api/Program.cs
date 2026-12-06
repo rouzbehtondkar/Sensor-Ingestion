@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using SensorIngestion.Application.Aggregation;
 using SensorIngestion.Application.Alerts;
 using SensorIngestion.Application.Ingestion;
 using SensorIngestion.Application.Persistence;
@@ -27,9 +28,12 @@ builder.Services.AddScoped<JsonLinesIngestionService>();
 builder.Services.AddSingleton<IRuleProvider>(_ => new JsonRuleProvider(rulesPath));
 builder.Services.AddSingleton(_ => new RuleEngine(DefaultRuleOperators.Create()));
 builder.Services.AddScoped<ISensorReadingStore, SqlServerSensorReadingStore>();
+builder.Services.AddScoped<IReadingClassificationStore, SqlServerReadingClassificationStore>();
+builder.Services.AddScoped<IReadingAggregationStore, SqlServerReadingAggregationStore>();
 builder.Services.AddScoped<IAlertStore, SqlServerAlertStore>();
 builder.Services.AddScoped<AlertGenerationService>();
 builder.Services.AddScoped<SensorProcessingService>();
+builder.Services.AddScoped<ReadingAggregationService>();
 
 var app = builder.Build();
 
@@ -37,10 +41,60 @@ await using (var scope = app.Services.CreateAsyncScope())
 {
     var dbContext = scope.ServiceProvider.GetRequiredService<SensorIngestionDbContext>();
     await dbContext.Database.EnsureCreatedAsync();
+
+    // EnsureCreated database موجود را تغییر نمی‌دهد؛ این دستور جدول جدید را به دیتابیس قبلی اضافه می‌کند.
+    await dbContext.Database.ExecuteSqlRawAsync("""
+        IF OBJECT_ID(N'dbo.ReadingClassifications', N'U') IS NULL
+        BEGIN
+            CREATE TABLE [dbo].[ReadingClassifications] (
+                [DeviceId] nvarchar(200) COLLATE Latin1_General_100_BIN2 NOT NULL,
+                [Metric] nvarchar(50) COLLATE Latin1_General_100_BIN2 NOT NULL,
+                [Timestamp] datetimeoffset NOT NULL,
+                [Sequence] int NOT NULL,
+                [Classification] int NOT NULL,
+                CONSTRAINT [PK_ReadingClassifications]
+                    PRIMARY KEY ([DeviceId], [Metric], [Timestamp], [Sequence]),
+                CONSTRAINT [FK_ReadingClassifications_SensorReadings]
+                    FOREIGN KEY ([DeviceId], [Metric], [Timestamp], [Sequence])
+                    REFERENCES [dbo].[SensorReadings] ([DeviceId], [Metric], [Timestamp], [Sequence])
+                    ON DELETE CASCADE
+            );
+        END;
+
+        IF NOT EXISTS (
+            SELECT 1 FROM sys.indexes
+            WHERE [name] = N'IX_ReadingClassifications_DeviceId_Metric_Timestamp_Classification'
+              AND [object_id] = OBJECT_ID(N'dbo.ReadingClassifications'))
+        BEGIN
+            CREATE INDEX [IX_ReadingClassifications_DeviceId_Metric_Timestamp_Classification]
+            ON [dbo].[ReadingClassifications] ([DeviceId], [Metric], [Timestamp], [Classification]);
+        END;
+        """);
 }
 
 app.MapGet("/", () => Results.Ok(new { service = "SensorIngestion.Api", status = "running" }));
 app.MapGet("/health", () => Results.Ok(new { status = "healthy" }));
+
+app.MapGet("/api/aggregation", async (
+    string deviceId,
+    string metric,
+    DateTimeOffset from,
+    DateTimeOffset to,
+    int bucketSizeSeconds,
+    ReadingAggregationService aggregationService,
+    CancellationToken cancellationToken) =>
+{
+    try
+    {
+        var result = await aggregationService.AggregateAsync(
+            deviceId, metric, from, to, bucketSizeSeconds, cancellationToken);
+        return (IResult)Results.Ok(result);
+    }
+    catch (ArgumentException exception)
+    {
+        return (IResult)Results.BadRequest(new { error = exception.Message });
+    }
+});
 
 app.MapPost("/api/ingestion/run", async (
     IWebHostEnvironment environment,
