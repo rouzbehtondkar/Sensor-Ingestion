@@ -1,0 +1,12 @@
+[
+  {
+    "id": "overheating-pump-01",
+    "name": "Overheating Sustained",
+    "enabled": true,
+    "metric": "temperature",
+    "deviceId": "PUMP-01",
+    "operator": "SustainedAbove",
+    "threshold": 80,
+    "durationSeconds": 30
+  }
+]

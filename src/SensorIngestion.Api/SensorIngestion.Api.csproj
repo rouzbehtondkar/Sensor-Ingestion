@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <ItemGroup>
+    <ProjectReference Include="../SensorIngestion.Application/SensorIngestion.Application.csproj" />
+    <ProjectReference Include="../SensorIngestion.Infrastructure/SensorIngestion.Infrastructure.csproj" />
+  </ItemGroup>
+</Project>
