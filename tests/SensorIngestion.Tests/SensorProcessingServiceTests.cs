@@ -1,6 +1,7 @@
 using SensorIngestion.Application.Alerts;
 using SensorIngestion.Application.Ingestion;
 using SensorIngestion.Application.Processing;
+using SensorIngestion.Application.Persistence;
 using SensorIngestion.Application.Rules;
 using SensorIngestion.Domain.Entities;
 using SensorIngestion.Infrastructure.Alerts;
@@ -29,6 +30,7 @@ public sealed class SensorProcessingServiceTests
                 "PUMP-01", "GreaterThan", Threshold: 80);
             var service = new SensorProcessingService(
                 new JsonLinesIngestionService(new ReadingJsonLineParser()),
+                new InMemorySensorReadingStore(),
                 new InMemoryRuleProvider([rule]),
                 new RuleEngine(DefaultRuleOperators.Create()),
                 new AlertGenerationService(new InMemoryAlertStore()));
