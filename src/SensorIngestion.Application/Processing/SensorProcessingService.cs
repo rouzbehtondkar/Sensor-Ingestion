@@ -1,3 +1,4 @@
+using SensorIngestion.Application.Alerts;
 using SensorIngestion.Application.Ingestion;
 using SensorIngestion.Application.Rules;
 using SensorIngestion.Domain.Entities;
@@ -8,7 +9,8 @@ namespace SensorIngestion.Application.Processing;
 public sealed class SensorProcessingService(
     JsonLinesIngestionService ingestionService,
     IRuleProvider ruleProvider,
-    RuleEngine ruleEngine)
+    RuleEngine ruleEngine,
+    AlertGenerationService alertGenerationService)
 {
     public async Task<SensorProcessingResult> ProcessFileAsync(
         string filePath,
@@ -17,6 +19,7 @@ public sealed class SensorProcessingService(
         var ingestion = await ingestionService.ProcessFileAsync(filePath, cancellationToken);
         var rules = await ruleProvider.LoadAsync(cancellationToken);
         var evaluations = ruleEngine.Evaluate(rules, ingestion.Readings);
+        var alerts = alertGenerationService.Generate(rules, ingestion.Readings, evaluations);
 
         var violationsByReading = evaluations
             .Where(item => item.IsViolation)
@@ -51,6 +54,7 @@ public sealed class SensorProcessingService(
             rules.Count,
             evaluationCount,
             evaluations.Count(item => item.IsViolation),
-            classified);
+            classified,
+            alerts);
     }
 }
