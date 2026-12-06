@@ -35,7 +35,7 @@ public sealed class SensorProcessingServiceTests
             Assert.Equal(1, result.RulesLoaded);
             Assert.Equal(1, result.RuleEvaluations);
             Assert.Equal(1, result.RuleViolations);
-            Assert.Equal(1, result.UnacceptableReadings.Count);
+            Assert.Single(result.UnacceptableReadings);
             Assert.Equal(2, result.AcceptableReadings.Count);
             Assert.Equal("r1", Assert.Single(result.UnacceptableReadings[0].Violations).RuleId);
         }
