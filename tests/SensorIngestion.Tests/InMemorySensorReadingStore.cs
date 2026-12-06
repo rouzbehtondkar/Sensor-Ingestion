@@ -1,4 +1,5 @@
 using SensorIngestion.Application.Persistence;
+using SensorIngestion.Application.Processing;
 using SensorIngestion.Domain.Entities;
 using SensorIngestion.Domain.ValueObjects;
 
@@ -22,5 +23,24 @@ internal sealed class InMemorySensorReadingStore : ISensorReadingStore
         }
 
         return Task.FromResult(added);
+    }
+}
+
+internal sealed class InMemoryReadingClassificationStore : IReadingClassificationStore
+{
+    private readonly Dictionary<SensorReadingKey, ClassifiedReading> _classifications = [];
+
+    public IReadOnlyCollection<ClassifiedReading> Classifications => _classifications.Values;
+
+    public Task SaveClassificationsAsync(
+        IReadOnlyList<ClassifiedReading> readings,
+        CancellationToken cancellationToken = default)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        foreach (var reading in readings)
+            _classifications[reading.Reading.Key] = reading;
+
+        return Task.CompletedTask;
     }
 }
