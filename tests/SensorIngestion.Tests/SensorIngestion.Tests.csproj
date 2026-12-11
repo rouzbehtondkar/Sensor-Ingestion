@@ -1,19 +1,29 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
+    <!-- این پروژه برای اجرای آزمون‌هاست و به عنوان بسته قابل انتشار ساخته نمی‌شود. -->
     <IsPackable>false</IsPackable>
+    <!-- به ابزار ساخت اعلام می‌کند که این پروژه شامل آزمون خودکار است. -->
     <IsTestProject>true</IsTestProject>
   </PropertyGroup>
   <ItemGroup>
+    <!-- ابزار اصلی اجرای آزمون‌های دات‌نت. -->
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
+    <!-- چارچوب نوشتن و اجرای آزمون‌ها. -->
     <PackageReference Include="xunit" Version="2.9.3" />
+    <!-- افزونه اتصال چارچوب آزمون به محیط اجرای آزمون ویژوال استودیو. -->
     <PackageReference Include="xunit.runner.visualstudio" Version="3.1.5">
+      <!-- فقط دارایی‌های لازم برای اجرا و ساخت در دسترس پروژه قرار می‌گیرند. -->
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+      <!-- وابستگی آزمون به پروژه‌های مصرف‌کننده منتقل نمی‌شود. -->
       <PrivateAssets>all</PrivateAssets>
     </PackageReference>
   </ItemGroup>
   <ItemGroup>
+    <!-- آزمون‌ها برای ساخت داده‌های نمونه به مدل دامنه نیاز دارند. -->
     <ProjectReference Include="../../src/SensorIngestion.Domain/SensorIngestion.Domain.csproj" />
+    <!-- منطق اصلی پردازش و قراردادها از لایه کاربردی استفاده می‌شوند. -->
     <ProjectReference Include="../../src/SensorIngestion.Application/SensorIngestion.Application.csproj" />
+    <!-- پیاده‌سازی‌های زیرساختی مانند مخزن حافظه‌ای و تأمین‌کننده فایل قانون در آزمون‌ها استفاده می‌شوند. -->
     <ProjectReference Include="../../src/SensorIngestion.Infrastructure/SensorIngestion.Infrastructure.csproj" />
   </ItemGroup>
 </Project>
