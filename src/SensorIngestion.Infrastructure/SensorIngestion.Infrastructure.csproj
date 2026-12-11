@@ -1,10 +1,14 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <ItemGroup>
+    <!-- این بسته امکان ارتباط با پایگاه داده SQL Server را از طریق EF Core فراهم می‌کند. -->
     <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="10.0.0" />
+    <!-- این بسته قابلیت‌های رمزنگاری مورد نیاز وابستگی‌های این لایه را فراهم می‌کند. -->
     <PackageReference Include="System.Security.Cryptography.Pkcs" Version="9.0.21" />
   </ItemGroup>
   <ItemGroup>
+    <!-- زیرساخت باید مدل‌های اصلی کسب‌وکار را بشناسد. -->
     <ProjectReference Include="../SensorIngestion.Domain/SensorIngestion.Domain.csproj" />
+    <!-- زیرساخت قراردادهایی را پیاده‌سازی می‌کند که در لایه کاربردی تعریف شده‌اند. -->
     <ProjectReference Include="../SensorIngestion.Application/SensorIngestion.Application.csproj" />
   </ItemGroup>
 </Project>
