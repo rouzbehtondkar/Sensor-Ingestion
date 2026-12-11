@@ -1,5 +1,13 @@
-# Input data
+# داده‌های ورودی
 
-Place the supplied `readings.jsonl` file in this directory before running ingestion.
+فایل اصلی داده‌های حسگر با نام `readings.jsonl` باید پیش از اجرای فرایند ورود اطلاعات در همین پوشه قرار بگیرد.
 
-The source dataset is provided separately with the assignment. It will be copied here in a later implementation step so that the repository contains the exact original input without manually re-creating or altering its records.
+این فایل در قالب JSON Lines است؛ یعنی هر خط آن یک شیء مستقل از اطلاعات یک قرائت حسگر را نگهداری می‌کند.
+
+فایل اصلی داده همراه تمرین ارائه شده و جدا از مخزن است. آن را بدون تغییر در این مسیر کپی کن تا برنامه دقیقاً همان داده‌های اولیه را پردازش کند.
+
+## فایل‌های این پوشه
+
+- `readings.jsonl`: داده‌های خام حسگرها؛ این فایل در مخزن قرار ندارد.
+- `rules.json`: قوانین قابل تنظیم برای ارزیابی قرائت‌های حسگر.
+- `rules.explained.fa.md`: شرح فارسی فیلدهای قوانین و نمونه موجود.
