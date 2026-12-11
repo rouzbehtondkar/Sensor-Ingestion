@@ -1,6 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk.Web">
   <ItemGroup>
+    <!-- لایه وب برای استفاده از منطق کاربردی به پروژه Application وابسته است. -->
     <ProjectReference Include="../SensorIngestion.Application/SensorIngestion.Application.csproj" />
+    <!-- پیاده‌سازی‌های فنی مانند ذخیره‌سازی پایگاه داده از پروژه Infrastructure تأمین می‌شوند. -->
     <ProjectReference Include="../SensorIngestion.Infrastructure/SensorIngestion.Infrastructure.csproj" />
   </ItemGroup>
 </Project>
