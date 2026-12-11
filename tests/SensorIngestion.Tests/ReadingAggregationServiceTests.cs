@@ -4,13 +4,19 @@ using SensorIngestion.Domain.Entities;
 
 namespace SensorIngestion.Tests;
 
+// این فایل رفتار مورد انتظار بخش مربوط را با آزمون خودکار بررسی می‌کند.
+
 public sealed class ReadingAggregationServiceTests
 {
+    // این آزمون یک سناریوی مستقل را اجرا و نتیجه مورد انتظار را کنترل می‌کند.
     [Fact]
     public async Task AggregateAsync_CreatesBucketsAndIncludesOnlyReadingsInRange()
     {
+        // آماده‌سازی داده‌ها و وابستگی‌های مورد نیاز سناریو.
         var from = DateTimeOffset.Parse("2026-01-01T10:00:00Z");
+        // آماده‌سازی داده‌ها و وابستگی‌های مورد نیاز سناریو.
         var to = from.AddMinutes(3);
+        // آماده‌سازی داده‌ها و وابستگی‌های مورد نیاز سناریو.
         var readings = new[]
         {
             Reading(from.AddSeconds(10), 10, 1),
@@ -19,8 +25,10 @@ public sealed class ReadingAggregationServiceTests
             Reading(to, 999, 4)
         };
 
+        // آماده‌سازی داده‌ها و وابستگی‌های مورد نیاز سناریو.
         var service = new ReadingAggregationService(new InMemoryAggregationStore(readings));
 
+        // آماده‌سازی داده‌ها و وابستگی‌های مورد نیاز سناریو.
         var result = await service.AggregateAsync(
             "PUMP-01", "TEMPERATURE", from, to, 60);
 
@@ -43,13 +51,18 @@ public sealed class ReadingAggregationServiceTests
         Assert.Equal(50d, result.Buckets[2].Max!.Value);
     }
 
+    // این آزمون یک سناریوی مستقل را اجرا و نتیجه مورد انتظار را کنترل می‌کند.
     [Fact]
     public async Task AggregateAsync_UsesPartialFinalBucketWhenRangeIsNotDivisible()
     {
+        // آماده‌سازی داده‌ها و وابستگی‌های مورد نیاز سناریو.
         var from = DateTimeOffset.Parse("2026-01-01T10:00:00Z");
+        // آماده‌سازی داده‌ها و وابستگی‌های مورد نیاز سناریو.
         var to = from.AddSeconds(130);
+        // آماده‌سازی داده‌ها و وابستگی‌های مورد نیاز سناریو.
         var service = new ReadingAggregationService(new InMemoryAggregationStore([]));
 
+        // آماده‌سازی داده‌ها و وابستگی‌های مورد نیاز سناریو.
         var result = await service.AggregateAsync(
             "PUMP-01", "temperature", from, to, 60);
 
@@ -57,6 +70,7 @@ public sealed class ReadingAggregationServiceTests
         Assert.Equal(from.AddSeconds(120), result.Buckets[2].Start);
     }
 
+    // این آزمون یک منطق مشترک را با چند ورودی متفاوت بررسی می‌کند.
     [Theory]
     [InlineData("", "temperature", 60)]
     [InlineData("PUMP-01", "humidity", 60)]
@@ -66,17 +80,22 @@ public sealed class ReadingAggregationServiceTests
         string metric,
         int bucketSizeSeconds)
     {
+        // آماده‌سازی داده‌ها و وابستگی‌های مورد نیاز سناریو.
         var from = DateTimeOffset.Parse("2026-01-01T10:00:00Z");
+        // آماده‌سازی داده‌ها و وابستگی‌های مورد نیاز سناریو.
         var service = new ReadingAggregationService(new InMemoryAggregationStore([]));
 
         await Assert.ThrowsAsync<ArgumentException>(() => service.AggregateAsync(
             deviceId, metric, from, from.AddMinutes(1), bucketSizeSeconds));
     }
 
+    // این آزمون یک سناریوی مستقل را اجرا و نتیجه مورد انتظار را کنترل می‌کند.
     [Fact]
     public async Task AggregateAsync_RejectsNonUtcTimestamps()
     {
+        // آماده‌سازی داده‌ها و وابستگی‌های مورد نیاز سناریو.
         var from = DateTimeOffset.Parse("2026-01-01T10:00:00+02:00");
+        // آماده‌سازی داده‌ها و وابستگی‌های مورد نیاز سناریو.
         var service = new ReadingAggregationService(new InMemoryAggregationStore([]));
 
         await Assert.ThrowsAsync<ArgumentException>(() => service.AggregateAsync(
