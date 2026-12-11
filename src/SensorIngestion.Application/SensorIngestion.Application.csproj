@@ -1,5 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <ItemGroup>
+    <!-- منطق کاربردی برای شناخت موجودیت‌ها و مفاهیم اصلی به لایه Domain وابسته است. -->
     <ProjectReference Include="../SensorIngestion.Domain/SensorIngestion.Domain.csproj" />
   </ItemGroup>
 </Project>
