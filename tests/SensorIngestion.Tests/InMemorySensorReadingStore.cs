@@ -5,6 +5,8 @@ using SensorIngestion.Domain.ValueObjects;
 
 namespace SensorIngestion.Tests;
 
+// این فایل رفتار مورد انتظار بخش مربوط را با آزمون خودکار بررسی می‌کند.
+
 internal sealed class InMemorySensorReadingStore : ISensorReadingStore
 {
     private readonly HashSet<SensorReadingKey> _keys = [];
@@ -14,6 +16,7 @@ internal sealed class InMemorySensorReadingStore : ISensorReadingStore
         CancellationToken cancellationToken = default)
     {
         cancellationToken.ThrowIfCancellationRequested();
+        // آماده‌سازی داده‌ها و وابستگی‌های مورد نیاز سناریو.
         var added = 0;
 
         foreach (var reading in readings)
