@@ -8,15 +8,20 @@ using SensorIngestion.Infrastructure.Alerts;
 
 namespace SensorIngestion.Tests;
 
+// این فایل رفتار مورد انتظار بخش مربوط را با آزمون خودکار بررسی می‌کند.
+
 public sealed class SensorProcessingServiceTests
 {
+    // این آزمون یک سناریوی مستقل را اجرا و نتیجه مورد انتظار را کنترل می‌کند.
     [Fact]
     public async Task ProcessFileAsync_ClassifiesReadingsAndCountsRuleEvaluations()
     {
+        // آماده‌سازی داده‌ها و وابستگی‌های مورد نیاز سناریو.
         var filePath = Path.GetTempFileName();
 
         try
         {
+            // آماده‌سازی ورودی‌های سناریو.
             var lines = new[]
             {
                 """{"deviceId":"PUMP-01","metric":"temperature","ts":"2026-01-01T10:00:00Z","value":90,"seq":1}""",
@@ -26,10 +31,14 @@ public sealed class SensorProcessingServiceTests
 
             await File.WriteAllLinesAsync(filePath, lines);
 
+            // آماده‌سازی ورودی‌های سناریو.
             var rule = new Rule("r1", "High temperature", true, "temperature",
                 "PUMP-01", "GreaterThan", Threshold: 80);
+            // آماده‌سازی ورودی‌های سناریو.
             var readingStore = new InMemorySensorReadingStore();
+            // آماده‌سازی ورودی‌های سناریو.
             var classificationStore = new InMemoryReadingClassificationStore();
+            // آماده‌سازی ورودی‌های سناریو.
             var service = new SensorProcessingService(
                 new JsonLinesIngestionService(new ReadingJsonLineParser()),
                 readingStore,
@@ -38,6 +47,7 @@ public sealed class SensorProcessingServiceTests
                 new RuleEngine(DefaultRuleOperators.Create()),
                 new AlertGenerationService(new InMemoryAlertStore()));
 
+            // آماده‌سازی ورودی‌های سناریو.
             var result = await service.ProcessFileAsync(filePath);
 
             Assert.Equal(3, result.PersistedReadings);
@@ -56,13 +66,16 @@ public sealed class SensorProcessingServiceTests
         }
     }
 
+    // این آزمون یک سناریوی مستقل را اجرا و نتیجه مورد انتظار را کنترل می‌کند.
     [Fact]
     public async Task ProcessFileAsync_GeneratesAlertForConfirmedSustainedEpisode_AndIsIdempotent()
     {
+        // آماده‌سازی داده‌ها و وابستگی‌های مورد نیاز سناریو.
         var filePath = Path.GetTempFileName();
 
         try
         {
+            // آماده‌سازی ورودی‌های سناریو.
             var lines = new[]
             {
                 """{"deviceId":"PUMP-01","metric":"temperature","ts":"2026-01-01T10:00:00Z","value":85,"seq":1}""",
@@ -72,12 +85,17 @@ public sealed class SensorProcessingServiceTests
 
             await File.WriteAllLinesAsync(filePath, lines);
 
+            // آماده‌سازی ورودی‌های سناریو.
             var rule = new Rule("sustained-temp", "Sustained temperature", true,
                 "temperature", "PUMP-01", "SustainedAbove",
                 Threshold: 80, DurationSeconds: 30);
+            // آماده‌سازی ورودی‌های سناریو.
             var alertGenerationService = new AlertGenerationService(new InMemoryAlertStore());
+            // آماده‌سازی ورودی‌های سناریو.
             var readingStore = new InMemorySensorReadingStore();
+            // آماده‌سازی ورودی‌های سناریو.
             var classificationStore = new InMemoryReadingClassificationStore();
+            // آماده‌سازی ورودی‌های سناریو.
             var service = new SensorProcessingService(
                 new JsonLinesIngestionService(new ReadingJsonLineParser()),
                 readingStore,
@@ -86,9 +104,12 @@ public sealed class SensorProcessingServiceTests
                 new RuleEngine(DefaultRuleOperators.Create()),
                 alertGenerationService);
 
+            // آماده‌سازی ورودی‌های سناریو.
             var firstRun = await service.ProcessFileAsync(filePath);
+            // آماده‌سازی ورودی‌های سناریو.
             var secondRun = await service.ProcessFileAsync(filePath);
 
+            // آماده‌سازی ورودی‌های سناریو.
             var alert = Assert.Single(firstRun.Alerts);
             Assert.Equal(91, alert.PeakValue);
             Assert.Equal(3, firstRun.PersistedReadings);
