@@ -1,9 +1,15 @@
 <Project>
+  <!-- تنظیمات زیر به صورت مشترک روی تمام پروژه‌های دات‌نت این مخزن اعمال می‌شوند. -->
   <PropertyGroup>
+    <!-- همه پروژه‌ها با نسخه دهم دات‌نت ساخته می‌شوند. -->
     <TargetFramework>net10.0</TargetFramework>
+    <!-- فضای نام‌های پرکاربرد به صورت خودکار در فایل‌ها در دسترس قرار می‌گیرند. -->
     <ImplicitUsings>enable</ImplicitUsings>
+    <!-- بررسی مقدارهای تهی فعال است تا احتمال خطاهای مربوط به null کمتر شود. -->
     <Nullable>enable</Nullable>
+    <!-- جدیدترین قابلیت‌های زبان سی‌شارپ در زمان ساخت پروژه قابل استفاده هستند. -->
     <LangVersion>latest</LangVersion>
+    <!-- اگر هشداری وجود داشته باشد، ساخت پروژه نیز ناموفق محسوب می‌شود تا مشکل نادیده نماند. -->
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
   </PropertyGroup>
 </Project>
