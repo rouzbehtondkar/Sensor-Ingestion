@@ -1,15 +1,21 @@
 Microsoft Visual Studio Solution File, Format Version 12.00
+# فایل راه‌حل، تمام پروژه‌های مرتبط را در یک مجموعه برای ساخت و اجرای یکپارچه معرفی می‌کند.
 # Visual Studio Version 17
 VisualStudioVersion = 17.0.31903.59
 MinimumVisualStudioVersion = 10.0.40219.1
+# لایه مدل دامنه؛ موجودیت‌ها و مفاهیم اصلی کسب‌وکار در این پروژه قرار دارند.
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SensorIngestion.Domain", "src\SensorIngestion.Domain\SensorIngestion.Domain.csproj", "{A1C1B5A1-8C45-4D5C-9C3D-100000000001}"
 EndProject
+# لایه کاربردی؛ فرایندها و قراردادهای مورد استفاده برنامه در این پروژه قرار دارند.
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SensorIngestion.Application", "src\SensorIngestion.Application\SensorIngestion.Application.csproj", "{A1C1B5A1-8C45-4D5C-9C3D-100000000002}"
 EndProject
+# لایه زیرساخت؛ پیاده‌سازی ارتباط با پایگاه داده و منابع بیرونی در این پروژه است.
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SensorIngestion.Infrastructure", "src\SensorIngestion.Infrastructure\SensorIngestion.Infrastructure.csproj", "{A1C1B5A1-8C45-4D5C-9C3D-100000000003}"
 EndProject
+# پروژه رابط وب؛ نقطه ورود برنامه و مسیرهای درخواست در این پروژه تعریف شده‌اند.
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SensorIngestion.Api", "src\SensorIngestion.Api\SensorIngestion.Api.csproj", "{A1C1B5A1-8C45-4D5C-9C3D-100000000004}"
 EndProject
+# پروژه آزمون؛ رفتار مورد انتظار لایه‌ها در این پروژه بررسی می‌شود.
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SensorIngestion.Tests", "tests\SensorIngestion.Tests\SensorIngestion.Tests.csproj", "{A1C1B5A1-8C45-4D5C-9C3D-100000000005}"
 EndProject
 Global
@@ -31,7 +37,7 @@ Global
 		{A1C1B5A1-8C45-4D5C-9C3D-100000000003}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{A1C1B5A1-8C45-4D5C-9C3D-100000000003}.Release|Any CPU.Build.0 = Release|Any CPU
 		{A1C1B5A1-8C45-4D5C-9C3D-100000000004}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{A1C1B5A1-8C45-4D5C-9C3D-100000000004}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{A1C1B5A1-8C45-4D5C-9C3D-100000000004}.Debug|Any CPU.Build.0 = Release|Any CPU
 		{A1C1B5A1-8C45-4D5C-9C3D-100000000004}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{A1C1B5A1-8C45-4D5C-9C3D-100000000004}.Release|Any CPU.Build.0 = Release|Any CPU
 		{A1C1B5A1-8C45-4D5C-9C3D-100000000005}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
