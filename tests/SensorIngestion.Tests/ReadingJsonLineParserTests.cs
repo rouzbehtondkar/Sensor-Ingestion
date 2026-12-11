@@ -2,10 +2,13 @@ using SensorIngestion.Application.Ingestion;
 
 namespace SensorIngestion.Tests;
 
+// این فایل رفتار مورد انتظار بخش مربوط را با آزمون خودکار بررسی می‌کند.
+
 public sealed class ReadingJsonLineParserTests
 {
     private readonly ReadingJsonLineParser _parser = new();
 
+    // این آزمون یک سناریوی مستقل را اجرا و نتیجه مورد انتظار را کنترل می‌کند.
     [Fact]
     public void TryParse_ValidLine_ReturnsReading()
     {
@@ -13,6 +16,7 @@ public sealed class ReadingJsonLineParserTests
             {"deviceId":"PUMP-01","metric":"Temperature","ts":"2026-01-01T10:00:00Z","value":82.5,"seq":1}
             """;
 
+        // آماده‌سازی داده‌ها و وابستگی‌های مورد نیاز سناریو.
         var result = _parser.TryParse(line, out var reading, out var error);
 
         Assert.True(result);
@@ -25,6 +29,7 @@ public sealed class ReadingJsonLineParserTests
         Assert.Equal(TimeSpan.Zero, reading.Timestamp.Offset);
     }
 
+    // این آزمون یک منطق مشترک را با چند ورودی متفاوت بررسی می‌کند.
     [Theory]
     [InlineData("{not-json}")]
     [InlineData("")]
@@ -34,6 +39,7 @@ public sealed class ReadingJsonLineParserTests
     [InlineData("""{"deviceId":"PUMP-01","metric":"temperature","ts":"2026-01-01T10:00:00Z","value":20,"seq":-1}""")]
     public void TryParse_InvalidLine_ReturnsError(string line)
     {
+        // آماده‌سازی داده‌ها و وابستگی‌های مورد نیاز سناریو.
         var result = _parser.TryParse(line, out var reading, out var error);
 
         Assert.False(result);
